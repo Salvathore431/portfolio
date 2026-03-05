@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title> Marco Viteri — Desarrollo Web</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f5f2ed;
+      --ink: #1a1814;
+      --ink-light: #4a4740;
+      --ink-faint: #9a9590;
+      --accent: #c8a97e;
+      --accent-dark: #a8895e;
+      --line: rgba(26,24,20,0.1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Mono', monospace;
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, background 0.2s;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94), opacity 0.2s;
+      transform: translate(-50%, -50%);
+      opacity: 0.4;
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 60px;
+      background: var(--cream);
+      border-bottom: 1px solid var(--line);
+      animation: fadeDown 0.8s ease both;
+    }
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 300;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-logo span { font-style: italic; color: var(--accent-dark); }
+
+    .nav-links {
+      display: flex; gap: 40px; list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.35s ease;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 120px 60px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left { padding-right: 60px; }
+
+    .hero-tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.9s 0.2s ease both;
+    }
+    .hero-tag::before { content: ''; width: 30px; height: 1px; background: var(--accent); }
+
+    .hero-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 6vw, 5.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      animation: fadeUp 0.9s 0.35s ease both;
+    }
+    .hero-name em { font-style: italic; color: var(--accent-dark); }
+
+    .hero-desc {
+      font-size: 0.72rem;
+      line-height: 1.9;
+      color: var(--ink-light);
+      margin-top: 28px;
+      max-width: 420px;
+      animation: fadeUp 0.9s 0.5s ease both;
+    }
+
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 14px;
+      margin-top: 48px;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 16px 32px;
+      border: 1px solid var(--ink);
+      position: relative;
+      overflow: hidden;
+      transition: color 0.4s;
+      animation: fadeUp 0.9s 0.65s ease both;
+    }
+    .hero-cta::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--ink);
+      transform: translateX(-101%);
+      transition: transform 0.45s cubic-bezier(0.77,0,0.175,1);
+      z-index: -1;
+    }
+    .hero-cta:hover { color: var(--cream); }
+    .hero-cta:hover::before { transform: translateX(0); }
+    .hero-cta svg { transition: transform 0.3s; }
+    .hero-cta:hover svg { transform: translateX(5px); }
+
+    .hero-right {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      animation: fadeUp 1s 0.3s ease both;
+    }
+    .hero-visual {
+      width: 380px; height: 480px;
+      background: var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-visual::before {
+      content: '';
+      position: absolute; inset: 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+      z-index: 1;
+    }
+    .code-bg {
+      position: absolute; inset: 0;
+      padding: 40px 30px;
+      font-size: 0.6rem;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.15);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .code-line { display: block; white-space: nowrap; }
+    .code-highlight { color: var(--accent); opacity: 0.7; }
+    .code-green { color: #7ec8a0; opacity: 0.6; }
+    .code-blue { color: #7eb8c8; opacity: 0.6; }
+
+    .hero-badge {
+      position: absolute;
+      bottom: -20px; right: -20px;
+      width: 110px; height: 110px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .hero-stats {
+      position: absolute; bottom: -60px; left: 0;
+      display: flex; gap: 40px;
+    }
+    .stat { }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.58rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-top: 4px;
+    }
+
+    .hero-line {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--line) 30%, var(--line) 70%, transparent);
+    }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+
+    /* SECTION BASE */
+    section { padding: 120px 60px; }
+    .section-tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 20px;
+    }
+    .section-tag::before { content: ''; width: 30px; height: 1px; background: var(--accent); }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+    .section-title em { font-style: italic; color: var(--accent-dark); }
+
+    /* DIVIDER */
+    .divider {
+      width: 100%; height: 1px;
+      background: var(--line);
+      margin: 0 60px;
+      width: calc(100% - 120px);
+    }
+
+    /* ABOUT */
+    #about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .about-right { padding-top: 60px; }
+    .about-text {
+      font-size: 0.75rem;
+      line-height: 2;
+      color: var(--ink-light);
+      margin-top: 32px;
+    }
+    .about-text p + p { margin-top: 20px; }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-top: 40px;
+    }
+    .skill-item {
+      padding: 18px 20px;
+      background: white;
+      border: 1px solid var(--line);
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .skill-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .skill-name {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .skill-bar {
+      margin-top: 10px;
+      height: 1px;
+      background: var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+    .skill-fill {
+      position: absolute; inset-y: 0; left: 0;
+      background: var(--accent);
+      width: 0;
+      transition: width 1.5s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+
+   
+    /* SERVICES */
+    #services { }
+    .services-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 60px;
+    }
+    .services-note {
+      font-size: 0.65rem;
+      line-height: 1.8;
+      color: var(--ink-faint);
+      max-width: 300px;
+      text-align: right;
+    }
+
+    .services-list { }
+    .service-row {
+      display: grid;
+      grid-template-columns: 60px 1fr auto auto;
+      align-items: center;
+      gap: 40px;
+      padding: 36px 0;
+      border-bottom: 1px solid var(--line);
+      transition: padding-left 0.4s;
+      position: relative;
+    }
+    .service-row:first-child { border-top: 1px solid var(--line); }
+    .service-row::after {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 0; background: var(--accent);
+      opacity: 0.06;
+      transition: width 0.4s;
+    }
+    .service-row:hover { padding-left: 16px; }
+    .service-row:hover::after { width: 100%; }
+
+    .service-num {
+      font-size: 0.58rem;
+      letter-spacing: 0.15em;
+      color: var(--accent-dark);
+    }
+    .service-info { }
+    .service-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 300;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .service-detail {
+      font-size: 0.63rem;
+      line-height: 1.7;
+      color: var(--ink-faint);
+      max-width: 400px;
+    }
+    .service-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 300;
+      color: var(--ink);
+      white-space: nowrap;
+      text-align: right;
+    }
+    .service-price small {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.55rem;
+      color: var(--ink-faint);
+      display: block;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .service-badge {
+      font-size: 0.55rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border: 1px solid var(--line);
+      color: var(--ink-faint);
+      white-space: nowrap;
+    }
+    .service-badge.popular {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      background: rgba(200,169,126,0.06);
+    }
+
+    /* FOOTER / CONTACT */
+    footer {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 100px 60px 60px;
+    }
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 80px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 300;
+      line-height: 1.1;
+      max-width: 500px;
+    }
+    .footer-headline em { font-style: italic; color: var(--accent); }
+
+    .footer-contact { text-align: right; }
+    .footer-email {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-decoration: none;
+      display: block;
+      margin-bottom: 20px;
+      transition: opacity 0.3s;
+    }
+    .footer-email:hover { opacity: 0.7; }
+    .footer-socials {
+      display: flex; gap: 20px; justify-content: flex-end; list-style: none;
+    }
+    .footer-socials a {
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(245,242,237,0.4);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-socials a:hover { color: var(--cream); }
+
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 40px;
+    }
+    .footer-copy {
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: rgba(245,242,237,0.25);
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: rgba(245,242,237,0.3);
+    }
+    .footer-logo em { font-style: italic; color: var(--accent); opacity: 0.6; }
+
+    /* SCROLL REVEAL */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    @media (max-width: 900px) {
+      nav { padding: 20px 30px; }
+      #hero, #about { grid-template-columns: 1fr; padding: 100px 30px 60px; }
+      .hero-right { display: none; }
+      section { padding: 80px 30px; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .services-header { flex-direction: column; gap: 20px; }
+      .services-note { text-align: left; }
+      .service-row { grid-template-columns: 1fr; gap: 12px; }
+      .footer-top { flex-direction: column; gap: 40px; }
+      .footer-contact { text-align: left; }
+      .footer-socials { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#hero" class="nav-logo">Marco<span>Viteri</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">Sobre mí</a></li>
+      <li><a href="#services">Servicios</a></li>
+      <li><a href="#contact">Contacto</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-left">
+      <div class="hero-tag">Disponible para proyectos</div>
+      <h1 class="hero-name">
+        Desarrollo<br/>
+        web <em>con</em><br/>
+        propósito
+      </h1>
+      <p class="hero-desc">
+        Construyo experiencias digitales limpias, rápidas y memorables. Desde una landing page hasta sistemas complejos — con atención obsesiva al detalle.
+      </p>
+      <a href="#contact" class="hero-cta">
+        Hablemos
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-visual">
+        <div class="code-bg">
+          <span class="code-line"><span class="code-blue">const</span> <span class="code-highlight">Marco</span> = {</span>
+          <span class="code-line">&nbsp;&nbsp;role: <span class="code-green">'Full Stack Dev'</span>,</span>
+          <span class="code-line">&nbsp;&nbsp;exp: <span class="code-highlight">2</span>,</span>
+          <span class="code-line">&nbsp;&nbsp;stack: [</span>
+          <span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">'React'</span>,</span>
+          <span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">'Node.js'</span>,</span>
+          <span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">'TypeScript'</span>,</span>
+          <span class="code-line">&nbsp;&nbsp;],</span>
+          <span class="code-line">&nbsp;&nbsp;loves: <span class="code-green">'clean code'</span></span>
+          <span class="code-line">};</span>
+          <br/>
+          <span class="code-line"><span class="code-blue">function</span> <span class="code-highlight">build</span>(idea) {</span>
+          <span class="code-line">&nbsp;&nbsp;<span class="code-blue">return</span> idea</span>
+          <span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;.design()</span>
+          <span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;.develop()</span>
+          <span class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;.deliver();</span>
+          <span class="code-line">}</span>
+        </div>
+        <div class="hero-badge">Full<br/>Stack<br/>Dev</div>
+      </div>
+    </div>
+
+    <div class="hero-line"></div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-left reveal">
+      <div class="section-tag">Sobre mí</div>
+      <h2 class="section-title">Código limpio,<br/><em>resultados</em> reales</h2>
+      <div class="about-text">
+        <p>Soy Marco Viteri, desarrollador web freelance con más de 2 años creando productos digitales para startups, agencias y empresas consolidadas en toda Latinoamérica.</p>
+        <p>Me especializo en construir interfaces de usuario fluidas y backends robustos que no solo funcionan, sino que escalan. Cada proyecto es una oportunidad para resolver un problema de forma elegante.</p>
+        <p>Trabajo con foco en la comunicación directa, los plazos reales y el código que el siguiente desarrollador agradece encontrar.</p>
+      </div>
+    </div>
+    <div class="about-right reveal reveal-delay-2">
+      <div class="skills-grid" id="skillsGrid">
+        <div class="skill-item">
+          <div class="skill-name">React / Next.js</div>
+          <div class="skill-bar"><div class="skill-fill" data-width="92"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-name">Node.js / Express</div>
+          <div class="skill-bar"><div class="skill-fill" data-width="88"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-name">TypeScript</div>
+          <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-name">PostgreSQL</div>
+          <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-name">AWS / Vercel</div>
+          <div class="skill-bar"><div class="skill-fill" data-width="75"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-name">UI / Diseño</div>
+          <div class="skill-bar"><div class="skill-fill" data-width="70"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="services-header reveal">
+      <div>
+        <div class="section-tag">Servicios</div>
+        <h2 class="section-title">Lo que puedo<br/><em>hacer</em> por ti</h2>
+      </div>
+      <p class="services-note">Todos los proyectos incluyen documentación técnica, código en repositorio privado y soporte post-entrega de 30 días.</p>
+    </div>
+
+    <div class="services-list">
+      <div class="service-row reveal">
+        <span class="service-num">01</span>
+        <div class="service-info">
+          <div class="service-name">Landing Page</div>
+          <div class="service-detail">Diseño y desarrollo de página de presentación con SEO básico, animaciones y formulario de contacto. Entrega en 7 días.</div>
+        </div>
+        <div class="service-price">$100<small>desde</small></div>
+        <span class="service-badge">Rápido</span>
+      </div>
+
+      
+    
+      
+
+  <!-- FOOTER / CONTACT -->
+  <footer id="contact">
+    <div class="footer-top reveal">
+      <div class="footer-headline">
+        ¿Tienes un proyecto<br/>en <em>mente</em>?
+      </div>
+      <div class="footer-contact">
+        <a href="mailto:alex@alexmora.dev" class="footer-email">marcovit1928@gmail.com</a>
+        <ul class="footer-socials">
+          <li><a href="#"></a></li>
+          <li><a href="#">GitHub</a></li>
+          <li><a href="#">WhatsApp : 0983729122</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Marco Viteri — Todos los derechos reservados</span>
+      <span class="footer-logo">Marco<em>Viteri</em></span>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animCursor() {
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animCursor);
+    }
+    animCursor();
+    document.querySelectorAll('a, button, .project-card, .skill-item, .service-row').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; ring.style.opacity = '0.15'; });
+      el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.opacity = '0.4'; });
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    reveals.forEach(r => obs.observe(r));
+
+    // Skill bars
+    const skillObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.skill-fill').forEach(bar => {
+            bar.style.width = bar.dataset.width + '%';
+          });
+          skillObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    const grid = document.getElementById('skillsGrid');
+    if (grid) skillObs.observe(grid);
+
+    // Active nav on scroll
+    const sections = document.querySelectorAll('section, footer');
+    const navLinks = document.querySelectorAll('.nav-links a');
+    window.addEventListener('scroll', () => {
+      let cur = '';
+      sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
+      navLinks.forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + cur ? 'var(--ink)' : '';
+      });
+    });
+  </script>
+</body>
+</html>
